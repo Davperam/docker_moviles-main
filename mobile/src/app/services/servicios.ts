@@ -62,4 +62,14 @@ export class ServiciosService {
       params: { 'aggregate[count]': '*', ...this.filtro(busqueda) }
     })).pipe(map(response => Number(response.data.data[0]?.count ?? 0)));
   }
+
+  catalogo(): Observable<Servicio[]> {
+  return defer(() => this.auth.cliente.get<{ data: Servicio[] }>(this.url, {
+    params: {
+      fields: 'idservicio,nombre,precio',
+      sort: 'nombre',
+      limit: -1
+    }
+  })).pipe(map(response => response.data.data));
+}
 }

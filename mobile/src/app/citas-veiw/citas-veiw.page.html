@@ -19,7 +19,19 @@
       <ion-card-subtitle>Observaciones # {{ detalle.observaciones }}</ion-card-subtitle>
     </ion-card-header>
 
+    <ion-card-content>
+      <h2>Servicios</h2>
+      <ul *ngIf="detalle.servicios?.length; else sinServicios">
+        <li *ngFor="let enlace of detalle.servicios">
+          {{ enlace.idservicio.nombre }} - ${{ enlace.idservicio.precio }}
+        </li>
+      </ul>
+      <ng-template #sinServicios><p>Sin servicios registrados.</p></ng-template>
+    </ion-card-content>
+
   </ion-card>
+      
+    
 </ion-content>
 
 <!-- Menú Rápido Reutilizable -->

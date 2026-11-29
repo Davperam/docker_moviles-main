@@ -13,6 +13,10 @@ export interface Cita {
   horafin: string;
   motivo: string;
   observaciones: string;
+  servicios?: {
+    iddetallecita: number;
+    idservicio: { idservicio: number; nombre: string; precio?: number };
+  }[];
 }
 
 export interface CitaGuardar {
@@ -24,6 +28,9 @@ export interface CitaGuardar {
   horafin: string;
   motivo: string;
   observaciones: string;
+  servicios?:
+    | { idservicio: number; cantidad: number; precio: number }[]
+    | { create: { idservicio: number; cantidad: number; precio: number }[]; delete: number[] };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -46,8 +53,11 @@ export class CitasService {
   }
 
   detalle(id: number): Observable<Cita> {
-    return defer(() => this.auth.cliente.get<{ data: Cita }>(this.url + '/' + id))
-      .pipe(map(response => response.data.data));
+    return defer(() => this.auth.cliente.get<{ data: Cita }>(this.url + '/' + id, {
+      params: {
+        fields: '*,servicios.iddetallecita,servicios.idservicio.idservicio,servicios.idservicio.nombre,servicios.idservicio.precio'
+      }
+    })).pipe(map(response => response.data.data));
   }
 
   crear(cita: CitaGuardar): Observable<Cita> {

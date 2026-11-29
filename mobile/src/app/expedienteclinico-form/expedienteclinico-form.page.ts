@@ -4,6 +4,7 @@ import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ExpedienteClinicoGuardar, ExpedienteclinicoService } from '../services/expedienteclinico';
 import { Alergia, AlergiasService } from '../services/alergia-service';
+import { Medicamento, MedicamentosService } from '../services/medicamentos';
 
 interface PacienteOpcion {
   id?: number;
@@ -23,10 +24,15 @@ export class ExpedienteclinicoFormPage implements OnInit {
 
 
   @Input() id?: number;
-
+/* Muchos a muchos de alergias */
   alergias: Alergia[] = [];
   enlacesAlergias: { id: number; alergiaId: number }[] = [];
   mensajeAlergias = '';
+
+/* Muchos a muchos de medicamentos */
+  medicamentos: Medicamento[] = [];
+  enlacesMedicamentos: { id: number; medicamentoId: number }[] = [];
+  mensajeMedicamentos = '';
 
   expedienteclinicoForm!: FormGroup;
   cargando: boolean = false;
@@ -54,6 +60,7 @@ export class ExpedienteclinicoFormPage implements OnInit {
     private modalController: ModalController,
     private expedientesService: ExpedienteclinicoService,
     private alergiasService: AlergiasService,
+    private medicamentosService: MedicamentosService,
   ) { }
 
   get esEdicion(): boolean {
@@ -64,6 +71,7 @@ export class ExpedienteclinicoFormPage implements OnInit {
     this.crearFormulario();
     await this.cargarAlergias();
     await this.cargarPacientes();
+    await this.cargarMedicamentos();
 
     if (this.esEdicion) {
       await this.cargarExpediente();
@@ -82,9 +90,11 @@ export class ExpedienteclinicoFormPage implements OnInit {
         Validators.maxLength(150)
       ]]
     }); this.expedienteclinicoForm.addControl('alergias', this.formBuilder.array([]));
+    this.expedienteclinicoForm.addControl('medicamentos', this.formBuilder.array([]));
   }
 
-    get alergiasFA(): FormArray {
+  /* Metodos del array de Alergias */
+  get alergiasFA(): FormArray {
     return this.expedienteclinicoForm.get('alergias') as FormArray;
   }
 
@@ -104,6 +114,26 @@ export class ExpedienteclinicoFormPage implements OnInit {
     }
   }
 
+  /* Metodos del array de Medicamentos */
+  get medicamentosFA(): FormArray {
+    return this.expedienteclinicoForm.get('medicamentos') as FormArray;
+  }
+
+  agregarMedicamento(): void {
+    this.medicamentosFA.push(new FormControl(null, Validators.required));
+  }
+
+  eliminarMedicamento(indice: number): void {
+    this.medicamentosFA.removeAt(indice);
+  }
+
+  private async cargarMedicamentos(): Promise<void> {
+    try {
+      this.medicamentos = await firstValueFrom(this.medicamentosService.catalogo());
+    } catch {
+      this.mensajeMedicamentos = 'No fue posible cargar el catálogo de medicamentos.';
+    }
+  }
 
   private async cargarPacientes(): Promise<void> {
     try {
@@ -136,6 +166,7 @@ export class ExpedienteclinicoFormPage implements OnInit {
     try {
       const expediente = await firstValueFrom(this.expedientesService.detalle(this.id));
 
+      /* Alergias */
       this.enlacesAlergias = (expediente.alergias ?? []).map(enlace => ({
         id: enlace.idexpedientealergia,
         alergiaId: enlace.idalergia.idalergia
@@ -143,6 +174,16 @@ export class ExpedienteclinicoFormPage implements OnInit {
       this.alergiasFA.clear();
       for (const enlace of this.enlacesAlergias) {
         this.alergiasFA.push(new FormControl(enlace.alergiaId, Validators.required));
+      }
+
+      /* Medicamentos */
+      this.enlacesMedicamentos = (expediente.medicamentos ?? []).map(enlace => ({
+        id: enlace.idexpedientemedicamento,
+        medicamentoId: enlace.idmedicamento.idmedicamento
+      }));
+      this.medicamentosFA.clear();
+      for (const enlace of this.enlacesMedicamentos) {
+        this.medicamentosFA.push(new FormControl(enlace.medicamentoId, Validators.required));
       }
 
       const idPacienteVal = typeof expediente.idpaciente === 'object' && expediente.idpaciente !== null
@@ -189,7 +230,8 @@ export class ExpedienteclinicoFormPage implements OnInit {
       enfermedades: valores.enfermedades.trim(),
       observaciones: valores.observaciones?.trim() ?? ''
     };
-
+    
+    /* Guardar alergias */
     const ids = [...new Set(this.alergiasFA.value.map(Number))] as number[];
     if (this.esEdicion) {
       const anteriores = new Set(this.enlacesAlergias.map(enlace => enlace.alergiaId));
@@ -201,6 +243,20 @@ export class ExpedienteclinicoFormPage implements OnInit {
       };
     } else {
       expedienteclinico.alergias = ids.map(id => ({ idalergia: id }));
+    }
+
+    /* Guardar Medicamentos */
+    const idsMed = [...new Set(this.medicamentosFA.value.map(Number))] as number[];
+    if (this.esEdicion) {
+      const anterioresMed = new Set(this.enlacesMedicamentos.map(enlace => enlace.medicamentoId));
+      expedienteclinico.medicamentos = {
+        create: idsMed.filter(id => !anterioresMed.has(id)).map(id => ({ idmedicamento: id })),
+        delete: this.enlacesMedicamentos
+          .filter(enlace => !idsMed.includes(enlace.medicamentoId))
+          .map(enlace => enlace.id)
+      };
+    } else {
+      expedienteclinico.medicamentos = idsMed.map(id => ({ idmedicamento: id }));
     }
 
     if (!this.esEdicion) {

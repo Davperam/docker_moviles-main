@@ -1,29 +1,12 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, FormArray, FormControl } from '@angular/forms';
 import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import axios from 'axios';
 import { environment } from '../../environments/environment';
-import { CitasService } from '../services/citas';
+import { CitasService, CitaGuardar } from '../services/citas';
+import { Servicio, ServiciosService } from '../services/servicios';
 
-interface CitaGuardar {
-  idpaciente: number;
-  iddentista: number;
-  idestadocita: number;
-  fecha: string;
-  horainicio: string;
-  horafin: string;
-  motivo: string;
-  observaciones: string;
-}
-
-interface CitaDetalleGuardar {
-  idcita: number;
-  idservicio: number;
-  cantidad: number;
-  precio: number;
-  observaciones: string;
-}
 
 @Component({
   selector: 'app-citas-form',
@@ -42,13 +25,14 @@ export class CitasFormPage implements OnInit {
   pacientesList: any[] = [];
   dentistasList: any[] = [];
   estadoCitasList: any[] = [];
-  serviciosList: any[] = [];
+  servicios: Servicio[] = [];
+  enlacesServicios: { id: number; servicioId: number }[] = [];
+  mensajeServicios = '';
 
   mensajesValidacion: Record<string, Record<string, string>> = {
     idpaciente: { required: 'El paciente es obligatorio.' },
     iddentista: { required: 'El dentista es obligatorio.' },
     idestadocita: { required: 'El estado de la cita es obligatorio.' },
-    idservicio: { required: 'El servicio a realizar es obligatorio.' },
     fecha: { required: 'La fecha es obligatoria.' },
     horainicio: { required: 'La hora de inicio es obligatoria.' },
     horafin: { required: 'La hora de fin es obligatoria.' },
@@ -59,7 +43,8 @@ export class CitasFormPage implements OnInit {
     private formBuilder: FormBuilder,
     private alertController: AlertController,
     private modalController: ModalController,
-    private citasService: CitasService
+    private citasService: CitasService,
+    private serviciosService: ServiciosService,
   ) { }
 
   get esEdicion(): boolean {
@@ -68,6 +53,7 @@ export class CitasFormPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.crearFormulario();
+    await this.cargarServicios();
     await this.cargarCatalogos();
 
     if (this.esEdicion) {
@@ -80,30 +66,46 @@ export class CitasFormPage implements OnInit {
       idpaciente: ['', [Validators.required]],
       iddentista: ['', [Validators.required]],
       idestadocita: ['', [Validators.required]],
-      idservicio: ['', [Validators.required]],
       fecha: ['', [Validators.required]],
       horainicio: ['', [Validators.required]],
       horafin: ['', [Validators.required]],
       motivo: ['', [Validators.required]],
       observaciones: ['']
-    });
+    }); this.citaForm.addControl('servicios', this.formBuilder.array([]));
   }
 
   async cargarCatalogos(): Promise<void> {
     try {
-      const [resPacientes, resDentistas, resEstados, resServicios] = await Promise.all([
+      const [resPacientes, resDentistas, resEstados,] = await Promise.all([
         axios.get(`${environment.apiUrl}/items/paciente`),
         axios.get(`${environment.apiUrl}/items/dentista`),
         axios.get(`${environment.apiUrl}/items/estadocita`),
-        axios.get(`${environment.apiUrl}/items/servicio`)
       ]);
 
       this.pacientesList = resPacientes.data.data;
       this.dentistasList = resDentistas.data.data;
       this.estadoCitasList = resEstados.data.data;
-      this.serviciosList = resServicios.data.data;
     } catch (error) {
       console.error('Error al cargar los catálogos:', error);
+    }
+  }
+    get serviciosFA(): FormArray {
+    return this.citaForm.get('servicios') as FormArray;
+  }
+
+  agregarServicio(): void {
+    this.serviciosFA.push(new FormControl(null, Validators.required));
+  }
+
+  eliminarServicio(indice: number): void {
+    this.serviciosFA.removeAt(indice);
+  }
+
+  private async cargarServicios(): Promise<void> {
+    try {
+      this.servicios = await firstValueFrom(this.serviciosService.catalogo());
+    } catch {
+      this.mensajeServicios = 'No fue posible cargar el catálogo de servicios.';
     }
   }
 
@@ -117,24 +119,19 @@ export class CitasFormPage implements OnInit {
     try {
       const cita = await firstValueFrom(this.citasService.detalle(this.id));
 
-      let servicioId = '';
-      try {
-        const resDetalle = await axios.get(
-          `${environment.apiUrl}/items/citadetalle?filter[idcita][_eq]=${this.id}`
-        );
-        const detalles = resDetalle.data.data;
-        if (detalles && detalles.length > 0) {
-          servicioId = detalles[0].idservicio;
-        }
-      } catch (e) {
-        console.warn('No se pudo cargar el detalle del servicio:', e);
+      this.enlacesServicios = (cita.servicios ?? []).map(enlace => ({
+        id: enlace.iddetallecita,
+        servicioId: enlace.idservicio.idservicio
+      }));
+      this.serviciosFA.clear();
+      for (const enlace of this.enlacesServicios) {
+        this.serviciosFA.push(new FormControl(enlace.servicioId, Validators.required));
       }
 
       this.citaForm.patchValue({
         idpaciente: cita.idpaciente,
         iddentista: cita.iddentista,
         idestadocita: cita.idestadocita,
-        idservicio: servicioId,
         fecha: cita.fecha,
         horainicio: cita.horainicio,
         horafin: cita.horafin,
@@ -178,8 +175,6 @@ export class CitasFormPage implements OnInit {
     this.guardando = true;
     const valores = this.citaForm.value;
 
-    const servicioSeleccionado = this.serviciosList.find(s => s.idservicio === Number(valores.idservicio));
-    const precioServicio = servicioSeleccionado ? Number(servicioSeleccionado.precio) : 0;
 
     const citaData: CitaGuardar = {
       idpaciente: Number(valores.idpaciente),
@@ -192,57 +187,36 @@ export class CitasFormPage implements OnInit {
       observaciones: valores.observaciones?.trim() ?? ''
     };
 
+    const ids = [...new Set(this.serviciosFA.value.map(Number))] as number[];
+    const crearItem = (id: number) => {
+      const serv = this.servicios.find(s => s.idservicio === id);
+      return {
+        idservicio: id,
+        cantidad: 1,
+        precio: Number(serv?.precio ?? 0)
+      };
+    };
+
+    if (this.esEdicion) {
+      const anteriores = new Set(this.enlacesServicios.map(enlace => enlace.servicioId));
+      citaData.servicios = {
+        create: ids.filter(id => !anteriores.has(id)).map(crearItem),
+        delete: this.enlacesServicios
+          .filter(enlace => !ids.includes(enlace.servicioId))
+          .map(enlace => enlace.id)
+      };
+    } else {
+      citaData.servicios = ids.map(crearItem);
+    }
+
     try {
+      
       if (this.esEdicion && this.id !== undefined) {
         await firstValueFrom(this.citasService.actualizar(this.id, citaData));
-
-        if (valores.idservicio) {
-          const resDetalle = await axios.get(
-            `${environment.apiUrl}/items/citadetalle?filter[idcita][_eq]=${this.id}`
-          );
-          const detalles = resDetalle.data.data;
-
-          const detalleData: CitaDetalleGuardar = {
-            idcita: Number(this.id),
-            idservicio: Number(valores.idservicio),
-            cantidad: 1,
-            precio: precioServicio,
-            observaciones: valores.observaciones?.trim() ?? ''
-          };
-
-          if (detalles && detalles.length > 0) {
-            const idDetalle = detalles[0].iddetallecita || detalles[0].id;
-            await axios.patch(
-              `${environment.apiUrl}/items/citadetalle/${idDetalle}`,
-              detalleData
-            );
-          } else {
-            await axios.post(
-              `${environment.apiUrl}/items/citadetalle`,
-              detalleData
-            );
-          }
-        }
       } else {
-        const citaCreada = await firstValueFrom(this.citasService.crear(citaData));
-        const idCitaGenerada = citaCreada.idcita || (citaCreada as any).id;
-
-        if (idCitaGenerada && valores.idservicio) {
-          const detalleData: CitaDetalleGuardar = {
-            idcita: Number(idCitaGenerada),
-            idservicio: Number(valores.idservicio),
-            cantidad: 1,
-            precio: precioServicio,
-            observaciones: valores.observaciones?.trim() ?? ''
-          };
-
-          await axios.post(
-            `${environment.apiUrl}/items/citadetalle`,
-            detalleData
-          );
-        }
+        await firstValueFrom(this.citasService.crear(citaData));
       }
-
+      
       const alerta = await this.alertController.create({
         header: this.esEdicion ? 'Cita actualizada' : 'Cita guardada',
         message: this.esEdicion ? 'La cita fue actualizada correctamente.' : 'La cita y su servicio fueron registrados correctamente.',

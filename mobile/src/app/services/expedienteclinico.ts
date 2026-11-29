@@ -22,6 +22,12 @@ export interface ExpedienteClinico {
     idexpedientealergia: number;
     idalergia: { idalergia: number; nombre: string };
   }[];
+
+  medicamentos?: {
+    idexpedientemedicamento: number;
+    idmedicamento: { idmedicamento: number; nombre: string };
+  }[];
+
 }
 
 export interface ExpedienteClinicoGuardar {
@@ -32,6 +38,10 @@ export interface ExpedienteClinicoGuardar {
   alergias?:
     | { idalergia: number }[]
     | { create: { idalergia: number }[]; delete: number[] };
+  
+  medicamentos?:
+    | { idmedicamento: number }[]
+    | { create: { idmedicamento: number }[]; delete: number[] };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -54,9 +64,11 @@ export class ExpedienteclinicoService {
     })).pipe(map(response => response.data.data));
   }
 
-  detalle(id: number): Observable<ExpedienteClinico> {
+    detalle(id: number): Observable<ExpedienteClinico> {
     return defer(() => this.auth.cliente.get<{ data: ExpedienteClinico }>(`${this.url}/${id}`, {
-      params: { fields: '*,idpaciente.*,alergias.idexpedientealergia,alergias.idalergia.idalergia,alergias.idalergia.nombre'}
+      params: {
+        fields: '*,idpaciente.*,alergias.idexpedientealergia,alergias.idalergia.idalergia,alergias.idalergia.nombre,medicamentos.idexpedientemedicamento,medicamentos.idmedicamento.idmedicamento,medicamentos.idmedicamento.nombre'
+      }
     })).pipe(map(response => response.data.data));
   }
 

@@ -1,20 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component,  } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LoadingController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { CitasService } from '../services/citas';
+import { CitasService, Cita } from '../services/citas';
 
-interface Cita {
-  idcita: number;
-  idpaciente: number;
-  iddentista: number;
-  idestadocita: number;
-  fecha: string;
-  horainicio: string;
-  horafin: string;
-  motivo: string;
-  observaciones: string;
-}
 
 @Component({
   selector: 'app-citas-veiw',
@@ -22,7 +11,7 @@ interface Cita {
   styleUrls: ['./citas-veiw.page.scss'],
   standalone: false,
 })
-export class CitasVeiwPage implements OnInit {
+export class CitasVeiwPage  {
 
   cita: Cita | null = null;
   mensajeError: string = '';
@@ -33,7 +22,7 @@ export class CitasVeiwPage implements OnInit {
     private citasService: CitasService
   ) { }
 
-  ngOnInit() {
+  ionViewWillEnter() {
     this.cargarCita();
   }
 

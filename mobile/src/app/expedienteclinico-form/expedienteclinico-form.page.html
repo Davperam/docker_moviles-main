@@ -55,7 +55,8 @@
 
     </ion-list>
 
-        <section>
+    <!-- Alergias html -->
+    <section>
       <h2>Alergias</h2>
       <p *ngIf="mensajeAlergias" role="status">{{ mensajeAlergias }}</p>
       <ion-button fill="solid" type="button" (click)="agregarAlergia()" aria-label="Agregar alergia">
@@ -69,6 +70,27 @@
             </ion-select-option>
           </ion-select>
           <ion-button fill="solid" type="button" color="danger" (click)="eliminarAlergia(i)" aria-label="Quitar alergia">
+            <ion-icon slot="icon-only" name="trash"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+    </section>
+
+    <!-- Medicamentos html -->
+         <section>
+      <h2>Medicamentos</h2>
+      <p *ngIf="mensajeMedicamentos" role="status">{{ mensajeMedicamentos }}</p>
+      <ion-button fill="solid" type="button" (click)="agregarMedicamento()" aria-label="Agregar medicamento">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+      <div formArrayName="medicamentos">
+        <ion-item *ngFor="let control of medicamentosFA.controls; let i = index">
+          <ion-select label="Medicamento" labelPlacement="stacked" [formControlName]="i" interface="popover">
+            <ion-select-option *ngFor="let medicamento of medicamentos" [value]="medicamento.idmedicamento">
+              {{ medicamento.nombre }}
+            </ion-select-option>
+          </ion-select>
+          <ion-button fill="solid" type="button" color="danger" (click)="eliminarMedicamento(i)" aria-label="Quitar medicamento">
             <ion-icon slot="icon-only" name="trash"></ion-icon>
           </ion-button>
         </ion-item>

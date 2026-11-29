@@ -26,12 +26,17 @@
       <ion-card-subtitle>Observaciones: {{ detalle.observaciones }}</ion-card-subtitle>
       <ion-card-subtitle>Fecha de Apertura: {{ detalle.apertura }}</ion-card-subtitle>
     </ion-card-header>
-
-          <h2>Alergias</h2>
+      <h2>Alergias</h2>
       <ul *ngIf="detalle.alergias?.length; else sinAlergias">
         <li *ngFor="let enlace of detalle.alergias">{{ enlace.idalergia.nombre }}</li>
       </ul>
       <ng-template #sinAlergias><p>Sin alergias registradas.</p></ng-template>
+<!-- Medicamentos -->
+      <h2>Medicamentos</h2>
+      <ul *ngIf="detalle.medicamentos?.length; else sinMedicamentos">
+        <li *ngFor="let enlace of detalle.medicamentos">{{ enlace.idmedicamento.nombre }}</li>
+      </ul>
+      <ng-template #sinMedicamentos><p>Sin medicamentos registrados.</p></ng-template>
       
   </ion-card>
 </ion-content>
