@@ -98,6 +98,15 @@
         </div>
       </section>
 
+    <section class="ion-margin-top">
+      <h2>Foto del paciente</h2>
+      <label for="imagen-paciente">Selecciona una imagen</label>
+      <input id="imagen-paciente" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p *ngIf="esEdicion">Si no seleccionas otra imagen, se conserva la actual.</p>
+      <p *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+      <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa" class="imagen-preview">
+    </section>
+
     <ion-button fill="solid" expand="block" type="submit" class="ion-margin-top" [disabled]="guardando || cargando">
       {{ guardando ? 'Guardando...' : (esEdicion ? 'Actualizar' : 'Guardar') }}
     </ion-button>

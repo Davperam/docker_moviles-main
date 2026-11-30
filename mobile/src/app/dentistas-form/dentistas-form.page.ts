@@ -1,9 +1,11 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray,FormControl} from '@angular/forms';
 import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { DentistasService, DentistaGuardar } from '../services/dentistas';
 import { Especialidad, EspecialidadService } from '../services/especialidad';
+import { ImagenesService } from '../services/imagenes';
+import { AuthService } from '../services/auth';
 
 
 @Component({
@@ -12,10 +14,15 @@ import { Especialidad, EspecialidadService } from '../services/especialidad';
   styleUrls: ['./dentistas-form.page.scss'],
   standalone: false,
 })
-export class DentistasFormPage implements OnInit {
+export class DentistasFormPage implements OnInit, OnDestroy {
 
   @Input() id?: number;
 
+  archivoImagen: File | null = null;
+  imagenId: string | null = null;  // UUID de directus_files
+  idImagenRegistro: number | null = null;  // idimagen de tu tabla imagen
+  imagenUrl = '';
+  mensajeImagen = '';
 
   especialidades: Especialidad[] = [];
   enlacesEspecialidades: { id: number; especialidadId: number }[] = [];
@@ -60,7 +67,9 @@ export class DentistasFormPage implements OnInit {
     private alertController: AlertController,
     private modalController: ModalController,
     private dentistasService: DentistasService,
-    private especialidadesService: EspecialidadService
+    private especialidadesService: EspecialidadService,
+    private imagenesService: ImagenesService,
+    private auth: AuthService
   ) { }
 
   get esEdicion(): boolean {
@@ -169,6 +178,28 @@ export class DentistasFormPage implements OnInit {
         correo: dentista.correo,
         activo: dentista.activo !== undefined ? dentista.activo : 1
       });
+
+            // Cargar imagen de perfil existente
+      if (dentista.idimagenperfil) {
+        try {
+          const idImg = typeof dentista.idimagenperfil === 'object'
+            ? dentista.idimagenperfil.idimagen
+            : dentista.idimagenperfil;
+          this.idImagenRegistro = idImg;
+
+          const imgResp = await this.auth.cliente.get<{ data: { rutaarchivo: string } }>(
+            '/items/imagen/' + idImg,
+            { params: { fields: 'rutaarchivo' } }
+          );
+          const fileId = imgResp.data.data.rutaarchivo;
+          if (fileId) {
+            this.imagenId = fileId;
+            this.mostrarImagen(await this.imagenesService.obtener(fileId));
+          }
+        } catch {
+          this.mensajeImagen = 'No fue posible cargar la imagen actual.';
+        }
+      }
     } catch (error) {
       console.error('Error al cargar el dentista:', error);
 
@@ -182,6 +213,23 @@ export class DentistasFormPage implements OnInit {
     } finally {
       this.cargando = false;
     }
+  }
+
+    onImagenSeleccionada(event: Event): void {
+    this.archivoImagen = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.archivoImagen) {
+      this.mensajeImagen = '';
+      this.mostrarImagen(this.archivoImagen);
+    }
+  }
+
+  private mostrarImagen(archivo: Blob): void {
+    if (this.imagenUrl) URL.revokeObjectURL(this.imagenUrl);
+    this.imagenUrl = URL.createObjectURL(archivo);
+  }
+
+  ngOnDestroy(): void {
+    if (this.imagenUrl) URL.revokeObjectURL(this.imagenUrl);
   }
 
   async cerrarModal(): Promise<void> {
@@ -221,6 +269,31 @@ export class DentistasFormPage implements OnInit {
       }
 
     try {
+
+      if (this.archivoImagen) {
+        const nombreArchivo = this.archivoImagen.name;
+        const tipoMime = this.archivoImagen.type || 'image/jpeg';
+        const tamano = this.archivoImagen.size;
+
+        const fileId = await this.imagenesService.subir(this.archivoImagen);
+        this.archivoImagen = null;
+
+        const imgResp = await this.auth.cliente.post<{ data: { idimagen: number } }>(
+          '/items/imagen',
+          {
+            nombrearchivo: nombreArchivo,
+            rutaarchivo: fileId,
+            tipo_mime: tipoMime,
+            tamanobytes: tamano,
+            activo: 1,
+          }
+        );
+        this.idImagenRegistro = imgResp.data.data.idimagen;
+      }
+      if (this.idImagenRegistro) {
+        dentista.idimagenperfil = this.idImagenRegistro;
+      }
+
       if (this.esEdicion && this.id !== undefined) {
         await firstValueFrom(this.dentistasService.actualizar(this.id, dentista));
       } else {

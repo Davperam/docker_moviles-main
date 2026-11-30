@@ -242,7 +242,15 @@ const routes: Routes = [
     path: 'paciente-medicamentos/:id',
     loadChildren: () => import('./paciente-medicamentos/paciente-medicamentos.module').then( m => m.PacienteMedicamentosPageModule)
   },
+  {
+    path: 'paciente-imagen/:id',
+    loadChildren: () => import('./paciente-imagen/paciente-imagen.module').then( m => m.PacienteImagenPageModule)
+  },
 
+  {
+    path: 'dentista-imagen/:id',
+    loadChildren: () => import('./dentista-imagen/dentista-imagen.module').then( m => m.DentistaImagenPageModule)
+  },
 
 ];
 @NgModule({

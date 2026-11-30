@@ -10,6 +10,14 @@
   
   <ion-card *ngIf="dentista as detalle">
     <ion-card-header>
+      <!-- Imangen de perfil -->
+      <div class="perfil-avatar-wrapper">
+        <img *ngIf="imagenUrl; else sinFoto" [src]="imagenUrl" alt="Foto de {{ detalle.nombre }}" class="perfil-avatar-img">
+        <ng-template #sinFoto>
+          <ion-icon name="person-circle-outline" class="perfil-avatar-icon"></ion-icon>
+        </ng-template>
+      </div>
+      <!-- Contenido -->
       <ion-card-title>{{ detalle.nombre }} {{ detalle.paterno }} {{ detalle.materno }}</ion-card-title>
       <ion-card-subtitle>Cédula # {{ detalle.cedula }}</ion-card-subtitle>
       <ion-card-subtitle>Telefono # {{ detalle.telefono }}</ion-card-subtitle>

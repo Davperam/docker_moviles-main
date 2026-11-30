@@ -15,6 +15,7 @@ export interface Paciente {
   direccion: string;
   registro: string;
   activo: number;
+  idimagenperfil?: number | { idimagen: number; rutaarchivo: string } | null;
 }
 
 export interface PacienteGuardar {
@@ -28,6 +29,7 @@ export interface PacienteGuardar {
   direccion: string;
   registro: string;
   activo: number;
+  idimagenperfil?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

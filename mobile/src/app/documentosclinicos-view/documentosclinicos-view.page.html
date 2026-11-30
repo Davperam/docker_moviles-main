@@ -12,9 +12,48 @@
     <ion-card-header>
       <ion-card-title>{{ detalle.idexpediente }}</ion-card-title>
       <ion-card-subtitle>Nombre # {{ detalle.nombredocumento }}</ion-card-subtitle>
-      <ion-card-subtitle>Ruta # {{ detalle.rutaarchivo }}</ion-card-subtitle>
       <ion-card-subtitle>Tipo # {{ detalle.tipodocumento }}</ion-card-subtitle>
       <ion-card-subtitle>Fecha de carga # {{ detalle.fechacarga }}</ion-card-subtitle>
+
+            <!-- Previsualización del archivo -->
+        <!-- Card de previsualización del archivo -->
+  <ion-card *ngIf="detalle.rutaarchivo" class="archivo-card">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="document-attach-outline"></ion-icon>
+        Archivo adjunto
+      </ion-card-title>
+      <ion-card-subtitle>{{ detalle.nombredocumento }}</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <!-- Si es imagen, la muestra -->
+      <div *ngIf="archivoUrl && esImagen" class="archivo-preview">
+        <img [src]="archivoUrl" alt="{{ detalle.nombredocumento }}">
+      </div>
+
+      <!-- Si es PDF u otro archivo, muestra ícono y botón de descarga -->
+      <div *ngIf="archivoUrl && !esImagen" class="archivo-no-imagen">
+        <ion-icon name="document-outline" class="archivo-icono-grande"></ion-icon>
+        <p>{{ detalle.tipodocumento || 'Archivo' }}</p>
+      </div>
+
+      <!-- Mientras carga -->
+      <div *ngIf="!archivoUrl" class="archivo-cargando">
+        <ion-spinner name="bubbles"></ion-spinner>
+        <p>Cargando archivo...</p>
+      </div>
+
+      <!-- Botones -->
+      <div *ngIf="archivoUrl" class="archivo-acciones">
+        <ion-button expand="block" fill="outline" [href]="archivoUrl" [download]="detalle.nombredocumento">
+          <ion-icon slot="start" name="download-outline"></ion-icon>
+          Descargar
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
     </ion-card-header>
 
   </ion-card>

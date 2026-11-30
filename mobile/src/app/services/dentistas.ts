@@ -12,6 +12,7 @@ export interface Dentista {
   telefono: string;
   correo: string;
   activo: number;
+  idimagenperfil?: number | { idimagen: number; rutaarchivo: string } | null;
   especialidades?: {
     iddentistaespecialidad: number;
     idespecialidad: { idespecialidad: number; nombre: string };
@@ -26,6 +27,7 @@ export interface DentistaGuardar {
   telefono: string;
   correo: string;
   activo: number;
+  idimagenperfil?: number | null;
   especialidades?:
     | { idespecialidad: number }[]
     | { create: { idespecialidad: number }[]; delete: number[] };

@@ -1,21 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { PacientesService } from '../services/pacientes';
-
-interface PacienteGuardar {
-  nombre: string;
-  paterno: string;
-  materno: string;
-  nacimiento: string;
-  tiposangre: number;
-  telefono: string;
-  correo: string;
-  direccion: string;
-  registro: string;
-  activo: number;
-}
+import { PacientesService, PacienteGuardar } from '../services/pacientes';
+import { ImagenesService } from '../services/imagenes';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-pacientes-form',
@@ -23,7 +12,14 @@ interface PacienteGuardar {
   styleUrls: ['./pacientes-form.page.scss'],
   standalone: false,
 })
-export class PacientesFormPage implements OnInit {
+
+export class PacientesFormPage implements OnInit, OnDestroy {
+
+  archivoImagen: File | null = null;
+  imagenId: string | null = null;  // UUID de directus_files
+  idImagenRegistro: number | null = null;  // idimagen de tu tabla imagen
+  imagenUrl = '';
+  mensajeImagen = '';
 
   @Input() id?: number;
 
@@ -59,7 +55,9 @@ export class PacientesFormPage implements OnInit {
     private formBuilder: FormBuilder,
     private alertController: AlertController,
     private modalController: ModalController,
-    private pacientesService: PacientesService
+    private pacientesService: PacientesService,
+    private imagenesService: ImagenesService,
+    private auth: AuthService
   ) { }
 
   get esEdicion(): boolean {
@@ -126,7 +124,31 @@ export class PacientesFormPage implements OnInit {
         registro: paciente.registro,
         activo: paciente.activo
       });
-    } catch (error: any) {
+
+
+      // Cargar imagen de perfil existente
+      if (paciente.idimagenperfil) {
+        try {
+          const idImg = typeof paciente.idimagenperfil === 'object'
+            ? paciente.idimagenperfil.idimagen
+            : paciente.idimagenperfil;
+          this.idImagenRegistro = idImg;
+
+          const imgResp = await this.auth.cliente.get<{ data: { rutaarchivo: string } }>(
+            '/items/imagen/' + idImg,
+            { params: { fields: 'rutaarchivo' } }
+          );
+          const fileId = imgResp.data.data.rutaarchivo;
+          if (fileId) {
+            this.imagenId = fileId;
+            this.mostrarImagen(await this.imagenesService.obtener(fileId));
+          }
+        } catch {
+          this.mensajeImagen = 'No fue posible cargar la imagen actual.';
+        }
+      }
+    }          
+    catch (error: any) {
       console.error('Error al cargar el paciente:', error);
 
       const alerta = await this.alertController.create({
@@ -139,6 +161,23 @@ export class PacientesFormPage implements OnInit {
     } finally {
       this.cargando = false;
     }
+  }
+
+    onImagenSeleccionada(event: Event): void {
+    this.archivoImagen = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.archivoImagen) {
+      this.mensajeImagen = '';
+      this.mostrarImagen(this.archivoImagen);
+    }
+  }
+
+  private mostrarImagen(archivo: Blob): void {
+    if (this.imagenUrl) URL.revokeObjectURL(this.imagenUrl);
+    this.imagenUrl = URL.createObjectURL(archivo);
+  }
+
+  ngOnDestroy(): void {
+    if (this.imagenUrl) URL.revokeObjectURL(this.imagenUrl);
   }
 
   async cerrarModal(): Promise<void> {
@@ -168,6 +207,31 @@ export class PacientesFormPage implements OnInit {
     };
 
     try {
+            if (this.archivoImagen) {
+        const nombreArchivo = this.archivoImagen.name;
+        const tipoMime = this.archivoImagen.type || 'image/jpeg';
+        const tamano = this.archivoImagen.size;
+
+        const fileId = await this.imagenesService.subir(this.archivoImagen);
+        this.archivoImagen = null;
+
+        const imgResp = await this.auth.cliente.post<{ data: { idimagen: number } }>(
+          '/items/imagen',
+          {
+            nombrearchivo: nombreArchivo,
+            rutaarchivo: fileId,
+            tipo_mime: tipoMime,
+            tamanobytes: tamano,
+            activo: 1,
+          }
+        );
+        this.idImagenRegistro = imgResp.data.data.idimagen;
+      }
+      if (this.idImagenRegistro) {
+        paciente.idimagenperfil = this.idImagenRegistro;
+      }
+
+
       if (this.esEdicion && this.id !== undefined) {
         await firstValueFrom(this.pacientesService.actualizar(this.id, paciente));
       } else {

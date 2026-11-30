@@ -16,6 +16,20 @@
     .perfil-avatar-icon {
       font-size: 54px;
       color: var(--ion-color-primary);
+      flex-shrink: 0;
+    }
+
+    .perfil-avatar-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--ion-color-primary);
+      flex-shrink: 0;
+    }
+
+    .perfil-info {
+      flex: 1;
     }
 
     .perfil-nombre {

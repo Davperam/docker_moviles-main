@@ -1,8 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { DocumentosclinicosService } from '../services/documentosclinicos';
+import { AuthService } from '../services/auth';
+import { ImagenesService } from '../services/imagenes';
 
 interface DocumentoGuardar {
   idexpediente: number;
@@ -20,6 +22,10 @@ interface DocumentoGuardar {
 })
 export class DocumentosclinicosFormPage implements OnInit {
 
+  archivoSeleccionado: File | null = null;
+  archivoUrl = '';
+  esImagen = false;
+
   @Input() id?: number;
 
   documentoForm!: FormGroup;
@@ -27,6 +33,7 @@ export class DocumentosclinicosFormPage implements OnInit {
   guardando: boolean = false;
   
   expedientesList: any[] = [];
+
 
   mensajesValidacion: Record<string, Record<string, string>> = {
     idexpediente: {
@@ -52,7 +59,9 @@ export class DocumentosclinicosFormPage implements OnInit {
     private formBuilder: FormBuilder,
     private alertController: AlertController,
     private modalController: ModalController,
-    private documentosService: DocumentosclinicosService
+    private documentosService: DocumentosclinicosService, 
+    private auth: AuthService,
+    private imagenesService: ImagenesService
   ) { }
 
   get esEdicion(): boolean {
@@ -103,6 +112,18 @@ export class DocumentosclinicosFormPage implements OnInit {
         tipodocumento: doc.tipodocumento,
         activo: doc.activo
       });
+
+      if (doc.rutaarchivo) {
+        try {
+          this.esImagen = (doc.tipodocumento || '').startsWith('image');
+          const blob = await this.imagenesService.obtener(doc.rutaarchivo);
+          if (this.archivoUrl) URL.revokeObjectURL(this.archivoUrl);
+          this.archivoUrl = URL.createObjectURL(blob);
+        } catch {
+          // No se pudo cargar el archivo existente
+        }
+      }
+
     } catch (error) {
       console.error('Error al cargar el documento clínico:', error);
 
@@ -127,6 +148,14 @@ export class DocumentosclinicosFormPage implements OnInit {
     return this.mensajesValidacion[controlName]?.[tipoError] ?? 'El valor ingresado no es válido.';
   }
 
+  /* Método de selector de archivos */
+  onFileSelected(event: Event): void {
+    this.archivoSeleccionado = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.archivoSeleccionado) {
+      this.documentoForm.patchValue({ rutaarchivo: 'pendiente' });
+    }
+  }
+
   async cerrarModal(): Promise<void> {
     await this.modalController.dismiss({ guardado: false });
   }
@@ -138,12 +167,36 @@ export class DocumentosclinicosFormPage implements OnInit {
     }
 
     this.guardando = true;
-    const valores = this.documentoForm.value;
+        const valores = this.documentoForm.value;
+
+    // Subir archivo a Directus si se seleccionó uno nuevo
+    let rutaFinal = valores.rutaarchivo?.trim() ?? '';
+    if (this.archivoSeleccionado) {
+      try {
+        if (this.archivoSeleccionado) {
+          const fileId = await this.imagenesService.subir(this.archivoSeleccionado);
+          this.documentoForm.patchValue({
+            rutaarchivo: fileId,
+            tipodocumento: this.archivoSeleccionado.type || 'application/octet-stream'
+          });
+          this.archivoSeleccionado = null;
+        }
+      } catch {
+        const alerta = await this.alertController.create({
+          header: 'Error',
+          message: 'No fue posible subir el archivo a Directus.',
+          buttons: ['Aceptar']
+        });
+        await alerta.present();
+        this.guardando = false;
+        return;
+      }
+    }
 
     const documento: DocumentoGuardar = {
       idexpediente: Number(valores.idexpediente) || 0,
       nombredocumento: valores.nombredocumento?.trim() ?? '',
-      rutaarchivo: valores.rutaarchivo?.trim() ?? '',
+      rutaarchivo: rutaFinal,
       tipodocumento: valores.tipodocumento?.trim() ?? '',
       activo: Number(valores.activo) || 1
     };
@@ -178,5 +231,19 @@ export class DocumentosclinicosFormPage implements OnInit {
     } finally {
       this.guardando = false;
     }
+  }
+
+  onArchivoSeleccionado(event: Event): void {
+    this.archivoSeleccionado = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.archivoSeleccionado) {
+      this.esImagen = this.archivoSeleccionado.type.startsWith('image');
+      if (this.archivoUrl) URL.revokeObjectURL(this.archivoUrl);
+      this.archivoUrl = URL.createObjectURL(this.archivoSeleccionado);
+      this.documentoForm.patchValue({ rutaarchivo: 'pendiente' });
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.archivoUrl) URL.revokeObjectURL(this.archivoUrl);
   }
 }

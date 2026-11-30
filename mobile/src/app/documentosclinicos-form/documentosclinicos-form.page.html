@@ -39,14 +39,18 @@
         {{ error }}
       </ion-note>
 
-      <!-- Ruta del Archivo -->
+            <!-- Archivo (imagen o PDF) -->
       <ion-item>
-        <ion-input label="Ruta del archivo" labelPlacement="stacked" type="text" formControlName="rutaarchivo"></ion-input>
+        <ion-label position="stacked">Archivo adjunto</ion-label>
       </ion-item>
-      <ion-note color="danger" *ngIf="getError('rutaarchivo') as error">
-        {{ error }}
-      </ion-note>
-
+      <input type="file" accept="image/*,application/pdf" (change)="onArchivoSeleccionado($event)" [disabled]="guardando" class="ion-margin-start ion-margin-bottom">
+      <p *ngIf="esEdicion">Si no seleccionas otro archivo, se conserva el actual.</p>
+      <img *ngIf="archivoUrl && esImagen" [src]="archivoUrl" alt="Vista previa" class="imagen-preview">
+      <div *ngIf="archivoUrl && !esImagen" class="archivo-placeholder">
+        <ion-icon name="document-outline"></ion-icon>
+        <p>Archivo seleccionado</p>
+      </div>
+      
       <!-- Tipo de Documento -->
       <ion-item>
         <ion-input label="Tipo de documento" labelPlacement="stacked" type="text" formControlName="tipodocumento" maxlength="100"></ion-input>

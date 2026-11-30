@@ -14,6 +14,10 @@
       <ion-button slot="end" color="primary" [routerLink]="['/pacientes-view', paciente.idpaciente]">
         <ion-icon name="eye-outline"></ion-icon>
       </ion-button>
+      <!-- Boton imagen -->
+      <ion-button fill="solid" color="tertiary" [routerLink]="['/paciente-imagen', paciente.idpaciente]" aria-label="Imagen del paciente">
+        <ion-icon slot="icon-only" name="image"></ion-icon>
+      </ion-button>
       <!-- Boton actualizar -->
        <ion-button fill="solid" color="warning" (click)="editarPaciente(paciente.idpaciente)" aria-label="Editar producto">
         <ion-icon slot="icon-only" name="pencil"></ion-icon>

@@ -12,11 +12,17 @@
   <ion-card *ngIf="paciente as detalle" class="paciente-perfil-card">
     <ion-card-header>
       <div class="perfil-avatar-wrapper">
-        <ion-icon name="person-circle-outline" class="perfil-avatar-icon"></ion-icon>
-        <div>
+        <img *ngIf="imagenUrl; else sinFoto" [src]="imagenUrl" alt="Foto de {{ detalle.nombre }}" class="perfil-avatar-img">
+        <ng-template #sinFoto>
+          <ion-icon name="person-circle-outline" class="perfil-avatar-icon"></ion-icon>
+        </ng-template>
+        <div class="perfil-info">
           <ion-card-title class="perfil-nombre">{{ detalle.nombre }} {{ detalle.paterno }} {{ detalle.materno }}</ion-card-title>
           <ion-badge color="primary">ID #{{ detalle.idpaciente }}</ion-badge>
         </div>
+        <ion-button fill="clear" size="small" [routerLink]="['/paciente-imagen', detalle.idpaciente]" aria-label="Cambiar foto del paciente">
+          <ion-icon slot="icon-only" name="camera-outline"></ion-icon>
+        </ion-button>
       </div>
       <div class="perfil-datos-grid">
         <div class="dato-item">
