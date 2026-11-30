@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/pagos-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Descripción del pago</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Descripción del pago'" 
+  defaultHref="/pagos-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

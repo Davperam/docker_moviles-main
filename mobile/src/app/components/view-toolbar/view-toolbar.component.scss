@@ -6,8 +6,8 @@ ion-toolbar {
 ion-title {
   position: absolute;
   top: 0;
-  left: 0;
-  width: 100%;
+  left: 52px;   /* Espacio reservado para el botón menú / regresar */
+  right: 64px;  /* Espacio reservado para el logo */
   height: 100%;
   display: flex;
   align-items: center;
@@ -15,6 +15,12 @@ ion-title {
   text-align: center;
   color: aliceblue;
   pointer-events: none; /* Permite clics en el menú y botones sin interferencias */
+
+  /* Tamaño responsive: mínimo 0.9rem, escala con 4vw, máximo 1.25rem */
+  font-size: clamp(0.9rem, 4vw, 1.25rem);
+  /* Permite que títulos largos bajen a 2 líneas en lugar de cortarse o tapar botones */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.15;
 }
 
 /* Contenedor y dimensiones del logo */

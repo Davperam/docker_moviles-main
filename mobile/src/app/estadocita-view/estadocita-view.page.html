@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/estadocita-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Descripción del estado de la cita</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Descripción del estado de la cita'" 
+  defaultHref="/estadocita-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

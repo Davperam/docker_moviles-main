@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/especialidad-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Descripción de la especialidad</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Descripción de la especialidad '" 
+  defaultHref="/especialidad-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

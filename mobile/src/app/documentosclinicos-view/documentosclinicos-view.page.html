@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/documentosclinicos-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Documentos clínico</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Documentos clínico '" 
+  defaultHref="/documentosclinicos-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

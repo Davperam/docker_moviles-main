@@ -1,5 +1,7 @@
-<app-toolbar [nombre]="titulo" >
-</app-toolbar>
+<app-view-toolbar 
+  [nombre]="titulo" 
+  defaultHref="/citadetalles-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

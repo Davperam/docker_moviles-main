@@ -1,18 +1,22 @@
+/* Cuerpo de la app */
 @font-face {
-  font-family: 'Playpen Sans';
-  src: url('../assets/font/prueba.ttf') format('truetype');
+  font-family: 'Monserrat-Regular';
+  src: url('../assets/font/Montserrat-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Titulos */
+@font-face {
+  font-family: 'Bandaera';
+  src: url('/assets/font/Bandaera.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-
 :root {
-  --ion-font-family: 'Playpen Sans', cursive;
-}
-
-:root {
-    --ion-font-family: 'Young Serif', serif;
+  --ion-font-family: 'Montserrat-Regular', serif;
 
 	--ion-color-primary: #0077B6;
 	--ion-color-primary-rgb: 0,119,182;
@@ -92,4 +96,8 @@
 	--ion-color-contrast-rgb: var(--ion-color-prueba-contrast-rgb);
 	--ion-color-shade: var(--ion-color-prueba-shade);
 	--ion-color-tint: var(--ion-color-prueba-tint);
+}
+
+ion-header ion-toolbar ion-title {
+  font-family: 'Bandaera', serif;
 }

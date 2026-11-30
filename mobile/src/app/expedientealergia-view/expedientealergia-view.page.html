@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/expedientealergia-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Descripción del expediente de alergia</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Descripción del expediente de alergia'" 
+  defaultHref="/expedientealergia-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

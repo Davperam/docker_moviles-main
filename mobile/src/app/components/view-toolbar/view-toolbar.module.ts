@@ -5,15 +5,8 @@ import { IonicModule } from '@ionic/angular';
 import { ViewToolbarComponent } from './view-toolbar.component';
 
 @NgModule({
-    declarations: [
-        ViewToolbarComponent
-    ],
-    imports: [
-        CommonModule,
-        IonicModule
-    ],
-    exports: [
-        ViewToolbarComponent
-    ]
+    declarations: [ViewToolbarComponent],
+    imports: [CommonModule,IonicModule],
+    exports: [ViewToolbarComponent]
 })
 export class ViewToolbarModule {}

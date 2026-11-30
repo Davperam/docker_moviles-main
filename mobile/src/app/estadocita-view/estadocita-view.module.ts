@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { SharedModule } from '../components/shared.module';
 
 import { IonicModule } from '@ionic/angular';
 
@@ -13,7 +14,8 @@ import { EstadocitaViewPage } from './estadocita-view.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    EstadocitaViewPageRoutingModule
+    EstadocitaViewPageRoutingModule,
+    SharedModule
   ],
   declarations: [EstadocitaViewPage]
 })

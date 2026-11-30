@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/notaclinica-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Detalle de la nota clínica</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Detalle de la nota clínica'" 
+  defaultHref="//notaclinica-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">

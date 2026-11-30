@@ -1,11 +1,7 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/expedienteclinico-list"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Descripción del expediente clínico</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-view-toolbar 
+  [nombre]="'Descripción del expediente clinico '" 
+  defaultHref="/expedienteclinico-list">
+</app-view-toolbar>
 
 <ion-content>
   <ion-text color="danger" *ngIf="mensajeError">
