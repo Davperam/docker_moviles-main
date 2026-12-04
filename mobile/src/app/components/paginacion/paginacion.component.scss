@@ -1,3 +1,9 @@
+/* Dejar espacio para el boton de modal */
+:host {
+  display: block;
+  padding-bottom: 70px;
+}
+
 .paginacion {
   display: flex;
   flex-wrap: wrap;

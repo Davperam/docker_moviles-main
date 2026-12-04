@@ -1,0 +1,65 @@
+<app-toolbar [nombre]="titulo"></app-toolbar>
+
+<ion-content class="ion-padding">
+  <p class="fecha-subtitulo">Resumen del {{ fechaHoy }}</p>
+
+  <!-- 3 Cards de resumen -->
+  <ion-grid class="ion-no-padding">
+    <ion-row>
+      <ion-col size="4">
+        <ion-card class="kpi-card">
+          <ion-card-content class="ion-text-center">
+            <h2 class="kpi-numero">{{ totalHoy }}</h2>
+            <p class="kpi-texto">Citas hoy</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="4">
+        <ion-card class="kpi-card kpi-terminadas">
+          <ion-card-content class="ion-text-center">
+            <h2 class="kpi-numero">{{ terminadas }}</h2>
+            <p class="kpi-texto">Terminadas</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="4">
+        <ion-card class="kpi-card kpi-pendientes">
+          <ion-card-content class="ion-text-center">
+            <h2 class="kpi-numero">{{ pendientes }}</h2>
+            <p class="kpi-texto">Pendientes</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Lista de citas del día -->
+  <h2 class="seccion-titulo">Citas del día</h2>
+
+  <div *ngIf="cargando" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ion-list *ngIf="!cargando && citasHoy.length > 0; else sinCitas">
+    <ion-item *ngFor="let cita of citasHoy" button [routerLink]="['/citas-veiw', cita.idcita]">
+      <ion-label class="ion-text-wrap">
+        <h2>{{ cita.motivo }}</h2>
+        <p>{{ obtenerNombrePaciente(cita) }}</p>
+        <p>{{ cita.horainicio }} - {{ cita.horafin }}</p>
+      </ion-label>
+      <ion-badge slot="end" [color]="getColorEstado(cita)">
+        {{ obtenerNombreEstado(cita) }}
+      </ion-badge>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #sinCitas>
+    <p *ngIf="!cargando" class="ion-padding ion-text-center">
+      No hay citas programadas para hoy.
+    </p>
+  </ng-template>
+</ion-content>
+
+<app-tab-bar tabActivo="Inicio"></app-tab-bar>

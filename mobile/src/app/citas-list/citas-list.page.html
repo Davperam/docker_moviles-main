@@ -6,6 +6,7 @@
     <ion-item *ngFor="let cita of citas">
       <ion-label class="ion-text-wrap">
         <h2>{{ cita.motivo }}</h2>
+        <p>{{ obtenerNombrePaciente(cita) }}</p>
         <p>{{ cita.fecha }} - {{ cita.horainicio }} to {{ cita.horafin }}</p>
       </ion-label>
       <!-- Boton de ver detalle -->

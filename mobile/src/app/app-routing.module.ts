@@ -250,7 +250,11 @@ const routes: Routes = [
   {
     path: 'dentista-imagen/:id',
     loadChildren: () => import('./dentista-imagen/dentista-imagen.module').then( m => m.DentistaImagenPageModule)
+  },  {
+    path: 'home',
+    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
   },
+
 
 ];
 @NgModule({

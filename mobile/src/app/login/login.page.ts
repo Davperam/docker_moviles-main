@@ -24,7 +24,7 @@ export class LoginPage  {
     try {
       await this.auth.ingresar(this.form.value.email, this.form.value.password);
       const destino = new URLSearchParams(location.search).get('returnUrl');
-      await this.router.navigateByUrl(destino?.startsWith('/') && !destino.startsWith('//') ? destino : '/alergia-list', { replaceUrl: true });
+      await this.router.navigateByUrl(destino?.startsWith('/') && !destino.startsWith('//') ? destino : '/home', { replaceUrl: true });
       this.form.reset();
     } catch { this.mensaje = 'No fue posible iniciar sesión. Revisa tus datos y el acceso al servidor.'; }
     finally { this.enviando = false; }

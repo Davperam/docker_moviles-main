@@ -102,3 +102,88 @@ ion-header ion-toolbar ion-title {
   font-family: 'Bandaera', serif;
   color: aliceblue;
 }
+
+/* ---- Estilos compartidos: aplican a todas las pantallas ---- */
+ion-content {
+  --background: #f0f7fb;
+}
+
+ion-toolbar {
+  --background: linear-gradient(135deg, #3d92b6 0%, #1d647e 55%, #0d3b4d 100%);
+  --color: #ffffff;
+  --border-width: 0;
+}
+
+ion-card {
+  margin: 12px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(13, 59, 77, 0.10);
+}
+
+ion-card-title {
+  font-family: 'Bandaera', serif;
+  color: #0f4c61;
+  font-size: 1.25rem;
+}
+
+ion-card-subtitle {
+  color: #64748b;
+}
+
+ion-list {
+  background: transparent;
+  padding: 4px 12px;
+}
+
+ion-list ion-item {
+  --background: #ffffff;
+  --border-radius: 14px;
+  --inner-padding-end: 8px;
+  --padding-start: 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(13, 59, 77, 0.08);
+}
+
+ion-list ion-item h2 {
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+ion-list ion-item p {
+  color: #64748b;
+}
+
+ion-searchbar {
+  --background: #ffffff;
+  --border-radius: 999px;
+  --box-shadow: 0 4px 12px rgba(13, 59, 77, 0.08);
+  padding: 10px 16px 6px;
+}
+
+ion-button {
+  --border-radius: 999px;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+ion-fab-button {
+  --background: #0099cc;
+  --background-hover: #0084b0;
+  --box-shadow: 0 8px 20px rgba(0, 153, 204, 0.35);
+}
+
+ion-tab-bar {
+  --background: #ffffff;
+  --color: #64748b;
+  --color-selected: #0077b6;
+  box-shadow: 0 -4px 14px rgba(13, 59, 77, 0.08);
+}
+
+/* Asegurar que el boton guardar se ponga hasta abajo y deje hacer scroll */
+ion-modal ion-content,
+ion-modal ion-content.ion-padding {
+  --padding-bottom: 96px;
+}

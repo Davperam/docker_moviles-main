@@ -1,0 +1,40 @@
+.fecha-subtitulo {
+  margin: 4px 4px 10px;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.kpi-card {
+  margin: 4px;
+  ion-card-content {
+    padding: 12px 6px;
+  }
+}
+
+.kpi-numero {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #0077b6;
+}
+
+.kpi-terminadas .kpi-numero {
+  color: var(--ion-color-success);
+}
+
+.kpi-pendientes .kpi-numero {
+  color: #d97706;
+}
+
+.kpi-texto {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.seccion-titulo {
+  margin: 16px 4px 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f4c61;
+}

@@ -1,20 +1,9 @@
 import { Component } from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { CitasService } from '../services/citas';
+import { CitasService, Cita } from '../services/citas';
 import { CitasFormPage } from '../citas-form/citas-form.page';
 
-interface Cita {
-  idcita: number;
-  idpaciente: number;
-  iddentista: number;
-  idestadocita: number;
-  fecha: string;
-  horainicio: string;
-  horafin: string;
-  motivo: string;
-  observaciones: string;
-}
 
 @Component({
   selector: 'app-citas-list',
@@ -50,6 +39,17 @@ export class CitasListPage {
     } catch (error) {
       console.error('Error al cargar citas:', error);
     }
+  }
+
+  /* Obtener el nombre del paciente para ponerlo en el list */
+  obtenerNombrePaciente(cita: Cita): string {
+    if (typeof cita.idpaciente === 'object' && cita.idpaciente !== null) {
+      return `${cita.idpaciente.nombre} ${cita.idpaciente.paterno} ${cita.idpaciente.materno}`.trim();
+    }
+    if (cita.pacienteDetalle) {
+      return `${cita.pacienteDetalle.nombre} ${cita.pacienteDetalle.paterno}`.trim();
+    }
+    return `Paciente #${cita.idpaciente}`;
   }
 
   async nuevaCita(): Promise<void> {

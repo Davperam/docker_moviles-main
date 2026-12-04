@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { defer, map, Observable } from 'rxjs';
 import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
+import { Paciente } from './pacientes';
 
 export interface Cita {
   idcita: number;
-  idpaciente: number;
+  pacienteDetalle?: Pick<Paciente, 'idpaciente' | 'nombre' | 'paterno' | 'materno'>;
+  idpaciente: number | { idpaciente: number; nombre: string; paterno: string; materno: string }
   iddentista: number;
-  idestadocita: number;
+  idestadocita: number | { idestadocita: number; nombre: string };
   fecha: string;
   horainicio: string;
   horafin: string;
@@ -48,15 +50,28 @@ export class CitasService {
 
   listado(pagina = 1, porPagina = 8, busqueda = ''): Observable<Cita[]> {
     return defer(() => this.auth.cliente.get<{ data: Cita[] }>(this.url, {
-      params: { page: pagina, limit: porPagina, sort: '-idcita', ...this.filtro(busqueda) }
+      params: { page: pagina, limit: porPagina, sort: '-idcita', ...this.filtro(busqueda),
+        fields: '*,idpaciente.idpaciente,idpaciente.nombre,idpaciente.paterno,idpaciente.materno'
+       }
+    })).pipe(map(response => response.data.data));
+  }
+
+  /* Metodo para mostrar citas en el home */
+  porFecha(fecha: string): Observable<Cita[]> {
+    return defer(() => this.auth.cliente.get<{ data: Cita[] }>(this.url, {
+      params: {
+        filter: JSON.stringify({ fecha: { _eq: fecha } }),
+        sort: 'horainicio',
+        limit: -1,
+        fields: '*,idpaciente.idpaciente,idpaciente.nombre,idpaciente.paterno,idpaciente.materno,idestadocita.idestadocita,idestadocita.nombre'
+      }
     })).pipe(map(response => response.data.data));
   }
 
   detalle(id: number): Observable<Cita> {
     return defer(() => this.auth.cliente.get<{ data: Cita }>(this.url + '/' + id, {
       params: {
-        fields: '*,servicios.iddetallecita,servicios.idservicio.idservicio,servicios.idservicio.nombre,servicios.idservicio.precio'
-      }
+        fields: '*,servicios.iddetallecita,servicios.idservicio.idservicio,servicios.idservicio.nombre,servicios.idservicio.precio,idpaciente.idpaciente,idpaciente.nombre,idpaciente.paterno,idpaciente.materno'      }
     })).pipe(map(response => response.data.data));
   }
 
