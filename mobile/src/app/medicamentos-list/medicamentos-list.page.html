@@ -9,10 +9,9 @@
     <ion-item *ngFor="let medicamento of medicamentos">
       <ion-label class="ion-text-wrap">
         <h2>{{ medicamento.nombre }}</h2>
+        <p>Descripción: {{ medicamento.descripcion }}</p>
       </ion-label>
-      <ion-button slot="end" color="primary" [routerLink]="['/medicamentos-view', medicamento.idmedicamento]">
-        <ion-icon name="eye-outline"></ion-icon>
-      </ion-button>
+
 <!-- Editar medicamento -->
       <ion-button fill="solid" color="warning" (click)="editarMedicamento(medicamento.idmedicamento)" aria-label="Editar medicamento">
         <ion-icon slot="icon-only" name="pencil"></ion-icon>

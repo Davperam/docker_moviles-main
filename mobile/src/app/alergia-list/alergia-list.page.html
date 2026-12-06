@@ -8,10 +8,8 @@
     <ion-item *ngFor="let alergia of alergias">
       <ion-label class="ion-text-wrap">
         <h2>{{ alergia.nombre }}</h2>
+        <p>{{ alergia.descripcion }}</p>
       </ion-label>
-      <ion-button class="boton-producto" slot="end" color="primary" [routerLink]="['/alergia-view', alergia.idalergia]">
-        <ion-icon name="eye-outline"></ion-icon>
-      </ion-button>
 <!-- Boton de editar -->
       <ion-button class="boton-producto" fill="solid" color="warning" (click)="editarAlergia(alergia.idalergia)" aria-label="Editar alergia">
         <ion-icon slot="icon-only" name="pencil"></ion-icon>

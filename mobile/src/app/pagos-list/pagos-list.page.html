@@ -5,8 +5,8 @@
   <ion-list>
     <ion-item *ngFor="let pago of pagos">
       <ion-label class="ion-text-wrap">
-        <h2>{{ pago.idcita}}</h2>
-        <p>{{ pago.estado }} </p>
+        <h2>{{ pago.estado}}</h2>
+        
       </ion-label>
       <ion-button slot="end" color="warning" [routerLink]="['/pagos-view', pago.idpago]">
         <ion-icon name="eye-outline"></ion-icon>
