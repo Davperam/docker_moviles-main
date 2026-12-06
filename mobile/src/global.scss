@@ -34,6 +34,8 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* comentamos la siguiente linea para que no se active el dark mode por defecto */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
 
 @import "./app/app.component.scss";
