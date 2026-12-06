@@ -3,14 +3,11 @@
 
 <ion-content>
   <ion-list>
-    <ion-item *ngFor="let dentistaespecialidad of dentistaespecialidad">
+    <ion-item *ngFor="let item of dentistaespecialidad">
       <ion-label class="ion-text-wrap">
-        <h2>{{ dentistaespecialidad.idespecialidad }}</h2>
-        <p>{{ dentistaespecialidad.iddentista }}</p>
+        <h2>{{ obtenerNombreEspecialidad(item) }}</h2>
+        <p>{{ obtenerNombreDentista(item) }}</p>
       </ion-label>
-      <ion-button slot="end" color="warning" [routerLink]="['/dentistaespecialidad-view', dentistaespecialidad.iddentistaespecialidad]">
-        <ion-icon name="eye-outline"></ion-icon>
-      </ion-button>
     </ion-item>
   </ion-list>
 </ion-content>

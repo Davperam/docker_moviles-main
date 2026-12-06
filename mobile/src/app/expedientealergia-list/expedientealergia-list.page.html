@@ -4,12 +4,12 @@
 
 <ion-content>
   <ion-list>
-    <ion-item *ngFor="let expedienteAlergia of expedienteAlergias">
+    <ion-item *ngFor="let item of expedienteAlergias">
       <ion-label class="ion-text-wrap">
-        <h2>{{ expedienteAlergia.idexpedientealergia }}</h2>
-        <h2>{{ expedienteAlergia.idalergia }}</h2>
+        <h2>{{ obtenerNombreAlergia(item) }}</h2>
+        <p>{{ obtenerInfoExpediente(item) }}</p>
       </ion-label>
-      <ion-button slot="end" color="warning" [routerLink]="['/expedientealergia-view', expedienteAlergia.idexpedientealergia]">
+      <ion-button slot="end" color="warning" [routerLink]="['/expedientealergia-view', item.idexpedientealergia]">
         <ion-icon name="eye-outline"></ion-icon>
       </ion-button>
     </ion-item>
@@ -17,4 +17,4 @@
 </ion-content>
 
 <!-- Menú Rápido Reutilizable -->
-<app-tab-bar tabActivo="Inicio"></app-tab-bar>
+<app-tab-bar tabActivo="Alergias"></app-tab-bar>

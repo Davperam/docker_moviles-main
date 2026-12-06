@@ -1,14 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LoadingController } from '@ionic/angular';
-import axios from 'axios';
-import { environment } from '../../environments/environment';
-
-interface ExpedienteAlergia {
-  idexpedientealergia: number;
-  idalergia: number;
-  idexpediente: number;
-}
+import { firstValueFrom } from 'rxjs';
+import { ExpedientealergiaService, ExpedienteAlergia } from '../services/expedientealergia';
+import { AlergiasService } from '../services/alergia-service';
+import { ExpedienteclinicoService } from '../services/expedienteclinico';
 
 @Component({
   selector: 'app-expedientealergia-view',
@@ -16,19 +12,22 @@ interface ExpedienteAlergia {
   styleUrls: ['./expedientealergia-view.page.scss'],
   standalone: false,
 })
-export class ExpedientealergiaViewPage implements OnInit {
-
+export class ExpedientealergiaViewPage {
   expedienteAlergia: ExpedienteAlergia | null = null;
   mensajeError: string = '';
 
   constructor(
     private route: ActivatedRoute,
-    private loadingController: LoadingController
-  ) { }
+    private loadingController: LoadingController,
+    private expedienteAlergiaService: ExpedientealergiaService,
+    private alergiasService: AlergiasService,
+    private expedientesService: ExpedienteclinicoService
+  ) {}
 
-  ngOnInit() {
-    this.cargarExpedienteAlergia();
+  ionViewWillEnter(): void {
+    void this.cargarExpedienteAlergia();
   }
+
   async cargarExpedienteAlergia(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
 
@@ -48,16 +47,46 @@ export class ExpedientealergiaViewPage implements OnInit {
     await loading.present();
 
     try {
-      const response = await axios.get<{ data: ExpedienteAlergia }>(
-        `${environment.apiUrl}/items/expedientealergia/${encodeURIComponent(id)}`
-      );
-      this.expedienteAlergia = response.data.data;
+      const detalle = await firstValueFrom(this.expedienteAlergiaService.detalle(Number(id)));
+
+      if (typeof detalle.idalergia === 'object' && detalle.idalergia !== null) {
+        detalle.alergiaDetalle = detalle.idalergia;
+      } else if (detalle.idalergia) {
+        try {
+          detalle.alergiaDetalle = await firstValueFrom(
+            this.alergiasService.detalle(Number(detalle.idalergia))
+          );
+        } catch (err) {
+          console.warn('No se pudo obtener la alergia por separado:', err);
+        }
+      }
+
+      if (typeof detalle.idexpediente === 'object' && detalle.idexpediente !== null) {
+        detalle.expedienteDetalle = detalle.idexpediente;
+      } else if (detalle.idexpediente) {
+        try {
+          detalle.expedienteDetalle = await firstValueFrom(
+            this.expedientesService.detalle(Number(detalle.idexpediente))
+          );
+        } catch (err) {
+          console.warn('No se pudo obtener el expediente por separado:', err);
+        }
+      }
+
+      this.expedienteAlergia = detalle;
     } catch (error) {
       console.error('Error al cargar el expediente de alergia:', error);
       this.mensajeError = 'Ocurrió un error al cargar el expediente de alergia.';
     } finally {
-      loading.dismiss();
+      await loading.dismiss();
     }
   }
 
+  obtenerNombrePaciente(detalle: ExpedienteAlergia): string {
+    const pac = detalle.expedienteDetalle?.idpaciente;
+    if (typeof pac === 'object' && pac !== null) {
+      return `${pac.nombre} ${pac.paterno} ${pac.materno}`.trim();
+    }
+    return pac ? `Paciente #${pac}` : 'Sin paciente';
+  }
 }

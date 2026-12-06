@@ -3,12 +3,12 @@
 
 <ion-content>
   <ion-list>
-    <ion-item *ngFor="let citadetalle of citadetalles">
+    <ion-item *ngFor="let item of citadetalles">
       <ion-label class="ion-text-wrap">
-        <h2>{{ citadetalle.idcita }}</h2>
-        <p>{{ citadetalle.cantidad }} - {{ citadetalle.precio }}</p>
+        <h2>{{ obtenerNombreServicio(item) }}</h2>
+        <p>{{ obtenerInfoCita(item) }}</p>
       </ion-label>
-      <ion-button slot="end" color="warning" [routerLink]="['/citadetalles-view', citadetalle.iddetallecita]">
+      <ion-button slot="end" color="warning" [routerLink]="['/citadetalles-view', item.iddetallecita]">
         <ion-icon name="eye-outline"></ion-icon>
       </ion-button>
     </ion-item>

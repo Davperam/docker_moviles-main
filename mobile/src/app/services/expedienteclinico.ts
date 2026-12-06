@@ -60,7 +60,7 @@ export class ExpedienteclinicoService {
 
   listado(pagina = 1, porPagina = 8, busqueda = ''): Observable<ExpedienteClinico[]> {
     return defer(() => this.auth.cliente.get<{ data: ExpedienteClinico[] }>(this.url, {
-      params: { page: pagina, limit: porPagina, sort: 'idexpediente', ...this.filtro(busqueda) }
+      params: { page: pagina, limit: porPagina, sort: 'idexpediente', fields: '*,idpaciente.idpaciente,idpaciente.nombre,idpaciente.paterno,idpaciente.materno', ...this.filtro(busqueda) }
     })).pipe(map(response => response.data.data));
   }
 

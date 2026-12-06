@@ -5,12 +5,22 @@ import { environment } from '../../environments/environment';
 
 export interface Odontograma {
   idodontograma: number;
-  idexpediente: number;
+  idexpediente: number | {
+    idexpediente: number;
+    apertura?: string;
+    idpaciente?: number | {
+      idpaciente?: number;
+      nombre: string;
+      paterno: string;
+      materno: string;
+    };
+  };
   fecharegistro: string;
   observaciones: string;
-  diente: string;
+  diente: string | number;
   estado: string;
   tratamiento: string;
+  nombrePaciente?: string;
 }
 
 export interface OdontogramaGuardar {
@@ -36,15 +46,19 @@ export class OdontogramasService {
     ] }) } : {};
   }
 
+  private readonly campos =
+  '*,idexpediente.idexpediente,idexpediente.apertura,idexpediente.idpaciente.idpaciente,idexpediente.idpaciente.nombre,idexpediente.idpaciente.paterno,idexpediente.idpaciente.materno';
+
   listado(pagina = 1, porPagina = 5, busqueda = ''): Observable<Odontograma[]> {
     return defer(() => this.auth.cliente.get<{ data: Odontograma[] }>(this.url, {
-      params: { page: pagina, limit: porPagina, sort: 'idodontograma', ...this.filtro(busqueda) }
+      params: {page: pagina, limit: porPagina, sort: 'idodontograma', fields: this.campos, ...this.filtro(busqueda)
+      }
     })).pipe(map(response => response.data.data));
   }
-
   detalle(id: number): Observable<Odontograma> {
-    return defer(() => this.auth.cliente.get<{ data: Odontograma }>(`${this.url}/${id}`))
-      .pipe(map(response => response.data.data));
+    return defer(() => this.auth.cliente.get<{ data: Odontograma }>(`${this.url}/${id}`, {
+      params: { fields: this.campos }
+    })).pipe(map(response => response.data.data));
   }
 
   // Trae los expedientes con los datos del paciente expandidos

@@ -1,18 +1,8 @@
 import { Component } from '@angular/core';
 import { ModalController, AlertController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { OdontogramasService } from '../services/odontogramas';
+import { OdontogramasService, Odontograma } from '../services/odontogramas';
 import { OdontogramasFormPage } from '../odontogramas-form/odontogramas-form.page';
-
-interface Odontograma {
-  idodontograma: number;
-  idexpediente: number;
-  fecharegistro: string;
-  observaciones: string;
-  diente: string | number;
-  estado: string;
-  tratamiento: string;
-}
 
 @Component({
   selector: 'app-odontogramas-list',
@@ -30,6 +20,7 @@ export class OdontogramasListPage {
   porPagina: number = 5;
 
   odontogramas: Odontograma[] = [];
+  expedientesMap = new Map<number, string>();
 
   constructor(
     private modalController: ModalController,
@@ -46,10 +37,42 @@ export class OdontogramasListPage {
       this.odontogramas = await firstValueFrom(
         this.odontogramasService.listado(this.paginaActual, this.porPagina, this.busqueda)
       );
+
+      const faltaPaciente = this.odontogramas.some(
+        o => typeof o.idexpediente !== 'object' || typeof o.idexpediente?.idpaciente !== 'object'
+      );
+
+      if (faltaPaciente) {
+        const expedientes = await firstValueFrom(this.odontogramasService.expedientes());
+        this.expedientesMap.clear();
+        for (const exp of expedientes) {
+          const pac = exp?.idpaciente;
+          const nombre = typeof pac === 'object' && pac !== null
+            ? `${pac.nombre ?? ''} ${pac.paterno ?? ''} ${pac.materno ?? ''}`.trim()
+            : '';
+          this.expedientesMap.set(
+            Number(exp.idexpediente),
+            nombre || `Expediente #${exp.idexpediente}`
+          );
+        }
+      }
     } catch (error) {
       console.error('Error al cargar los odontogramas:', error);
     }
-  } 
+  }
+
+  obtenerNombrePaciente(odontograma: Odontograma): string {
+  if (typeof odontograma.idexpediente === 'object' && odontograma.idexpediente !== null) {
+    const pac = odontograma.idexpediente.idpaciente;
+    if (typeof pac === 'object' && pac !== null) {
+      return `${pac.nombre} ${pac.paterno} ${pac.materno}`.trim();
+    }
+    return this.expedientesMap.get(Number(odontograma.idexpediente.idexpediente))
+      ?? `Expediente #${odontograma.idexpediente.idexpediente}`;
+  }
+  return this.expedientesMap.get(Number(odontograma.idexpediente))
+    ?? `Expediente #${odontograma.idexpediente}`;
+}
 
   async nuevoOdontograma(): Promise<void> {
     const modal = await this.modalController.create({

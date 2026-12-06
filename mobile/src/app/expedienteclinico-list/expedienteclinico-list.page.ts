@@ -1,16 +1,8 @@
 import { Component } from '@angular/core';
 import { ModalController, AlertController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { ExpedienteclinicoService } from '../services/expedienteclinico';
+import { ExpedienteclinicoService, ExpedienteClinico } from '../services/expedienteclinico';
 import { ExpedienteclinicoFormPage } from '../expedienteclinico-form/expedienteclinico-form.page';
-
-interface ExpedienteClinico {
-  idexpediente: number;
-  idpaciente: number;
-  enfermedades: string;
-  observaciones: string;
-  apertura: string;
-}
 
 @Component({
   selector: 'app-expedienteclinico-list',
@@ -28,6 +20,8 @@ export class ExpedienteclinicoListPage {
 
   expedientes: ExpedienteClinico[] = [];
 
+  pacientesMap = new Map<number, string>();
+
   constructor(
     private modalController: ModalController,
     private alertController: AlertController,
@@ -39,13 +33,30 @@ export class ExpedienteclinicoListPage {
   }
 
   async cargarExpedientes(): Promise<void> {
-    try {
-      this.expedientes = await firstValueFrom(
-        this.expedientesService.listado(this.paginaActual, this.porPagina, this.busqueda)
-      );
-    } catch (error) {
-      console.error('Error al cargar los expedientes clínicos:', error);
+  try {
+    this.expedientes = await firstValueFrom(
+      this.expedientesService.listado(this.paginaActual, this.porPagina, this.busqueda)
+    );
+
+    const faltaPaciente = this.expedientes.some(x => typeof x.idpaciente !== 'object');
+    if (faltaPaciente) {
+      const pacientes = await firstValueFrom(this.expedientesService.pacientes());
+      this.pacientesMap.clear();
+      for (const p of pacientes) {
+        const id = Number(p.idpaciente ?? p.id);
+        this.pacientesMap.set(id, `${p.nombre} ${p.paterno} ${p.materno}`.trim());
+      }
     }
+  } catch (error) {
+    console.error('Error al cargar los expedientes clínicos:', error);
+  }
+}
+
+  obtenerNombrePaciente(expediente: ExpedienteClinico): string {
+    if (typeof expediente.idpaciente === 'object' && expediente.idpaciente !== null) {
+      return `${expediente.idpaciente.nombre} ${expediente.idpaciente.paterno} ${expediente.idpaciente.materno}`.trim();
+    }
+    return this.pacientesMap.get(Number(expediente.idpaciente)) ?? `Paciente #${expediente.idpaciente}`;
   }
 
   async editarExpedienteclinico(id: number): Promise<void> {

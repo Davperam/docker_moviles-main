@@ -5,8 +5,8 @@
   <ion-list>
     <ion-item *ngFor="let odontograma of odontogramas">
       <ion-label class="ion-text-wrap">
-        <h2>{{ odontograma.fecharegistro }}</h2>
-        <!-- <p>{{ odontograma.fecharegistro }}</p> -->
+        <h2>{{ obtenerNombrePaciente(odontograma) }}</h2>
+        <p>{{ odontograma.fecharegistro }}</p>
       </ion-label>
       <ion-button slot="end" color="primary" [routerLink]="['/odontogramas-view', odontograma.idodontograma]">
         <ion-icon name="eye-outline"></ion-icon>

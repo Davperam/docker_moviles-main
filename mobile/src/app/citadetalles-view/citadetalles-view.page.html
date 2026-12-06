@@ -8,15 +8,27 @@
     <p class="ion-padding">{{ mensajeError }}</p>
   </ion-text>
   
-  <ion-card *ngIf="citadetalle as detalle">
+    <ion-card *ngIf="citadetalle as detalle">
     <ion-card-header>
-      <ion-card-title>{{ detalle.idservicio }}</ion-card-title>
-      <ion-card-subtitle>Motivo # {{ detalle.idcita }}</ion-card-subtitle>
-      <ion-card-subtitle>Precio # {{ detalle.precio }}</ion-card-subtitle>
-      <ion-card-subtitle>cantidad # {{ detalle.cantidad }}</ion-card-subtitle>
-      <ion-card-subtitle>Observaciones # {{ detalle.observaciones }}</ion-card-subtitle>
-    </ion-card-header>
+      <ion-card-title *ngIf="detalle.servicioDetalle; else soloServicioId">
+        {{ detalle.servicioDetalle.nombre }}
+      </ion-card-title>
+      <ng-template #soloServicioId>
+        <ion-card-title>Servicio # {{ detalle.idservicio }}</ion-card-title>
+      </ng-template>
 
+      <ion-card-subtitle *ngIf="detalle.citaDetalle; else soloCitaId">
+        Motivo: {{ detalle.citaDetalle.motivo }} ({{ detalle.citaDetalle.fecha }})
+      </ion-card-subtitle>
+      <ng-template #soloCitaId>
+        <ion-card-subtitle>Cita # {{ detalle.idcita }}</ion-card-subtitle>
+      </ng-template>
+
+      <ion-card-subtitle>Paciente: {{ obtenerNombrePaciente(detalle) }}</ion-card-subtitle>
+      <ion-card-subtitle>Precio: ${{ detalle.precio }}</ion-card-subtitle>
+      <ion-card-subtitle>Cantidad: {{ detalle.cantidad }}</ion-card-subtitle>
+      <ion-card-subtitle>Observaciones: {{ detalle.observaciones || 'Sin observaciones' }}</ion-card-subtitle>
+    </ion-card-header>
   </ion-card>
 </ion-content>
 

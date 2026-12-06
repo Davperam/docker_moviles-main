@@ -5,7 +5,7 @@
   <ion-list>
     <ion-item *ngFor="let expediente of expedientes">
       <ion-label class="ion-text-wrap">
-        <h2>{{ expediente.idpaciente }}</h2>
+          <h2>{{ obtenerNombrePaciente(expediente) }}</h2>
         <p>{{ expediente.apertura }}</p>
       </ion-label>
       <ion-button slot="end" color="primary" [routerLink]="['/expedienteclinico-view', expediente.idexpediente]">

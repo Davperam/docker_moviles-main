@@ -10,13 +10,24 @@
   
   <ion-card *ngIf="expedienteAlergia as detalle">
     <ion-card-header>
-      <ion-card-title>{{ detalle.idexpedientealergia }}</ion-card-title>
-      <ion-card-subtitle>Alergia # {{ detalle.idalergia }}</ion-card-subtitle>
-      <ion-card-subtitle>Numero expediente # {{ detalle.idexpediente }}</ion-card-subtitle>
-    </ion-card-header>
+      <ion-card-title *ngIf="detalle.alergiaDetalle; else soloAlergiaId">
+        {{ detalle.alergiaDetalle.nombre }}
+      </ion-card-title>
+      <ng-template #soloAlergiaId>
+        <ion-card-title>Alergia # {{ detalle.idalergia }}</ion-card-title>
+      </ng-template>
 
+      <ion-card-subtitle>Paciente: {{ obtenerNombrePaciente(detalle) }}</ion-card-subtitle>
+
+      <ion-card-subtitle *ngIf="detalle.expedienteDetalle; else soloExpId">
+        Expediente #{{ detalle.expedienteDetalle.idexpediente }} · Apertura: {{ detalle.expedienteDetalle.apertura }}
+      </ion-card-subtitle>
+      <ng-template #soloExpId>
+        <ion-card-subtitle>Expediente # {{ detalle.idexpediente }}</ion-card-subtitle>
+      </ng-template>
+    </ion-card-header>
   </ion-card>
 </ion-content>
 
 <!-- Menú Rápido Reutilizable -->
-<app-tab-bar tabActivo="Inicio"></app-tab-bar>
+<app-tab-bar tabActivo="Alergias"></app-tab-bar>
