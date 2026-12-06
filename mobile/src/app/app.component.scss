@@ -187,3 +187,10 @@ ion-modal ion-content,
 ion-modal ion-content.ion-padding {
   --padding-bottom: 96px;
 }
+
+.item-cerrar-sesion {
+  margin: 12px 16px;
+  border-radius: 12px;
+  --background: #fff5f5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
